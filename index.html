@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manipulation Defense Map</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F9F9F9;
+            color: #1D1D1F;
+            padding: 2rem;
+        }
+        .container {
+            width: 100%;
+            max-width: 960px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .card {
+            background-color: #FFFFFF;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.05);
+            padding: 24px;
+            border: 1px solid #E5E5E5;
+        }
+        .node-trigger {
+            cursor: pointer;
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+            border-radius: 12px;
+        }
+        .node-trigger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .scenarios-list {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-in-out;
+        }
+        .scenarios-list.open {
+            max-height: 10000px; /* A very large number to allow content to expand */
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+    <div class="container">
+        <header class="text-center mb-12">
+            <h1 class="text-5xl sm:text-6xl font-bold text-gray-800 tracking-tight mb-2">
+                <a href="https://solodads.com/" class="text-gray-800 hover:text-gray-600 transition-colors duration-200">Manipulation Defense Map</a>
+            </h1>
+            <p class="mt-2 text-md text-gray-500">From the creators of <a href="https://solodads.com/" class="underline hover:text-gray-700 transition-colors duration-200">solodads.com</a></p>
+            <p class="mt-4 text-xl text-gray-500">A visual guide to handle common scenarios.</p>
+        </header>
+
+        <div class="mb-8 p-4 bg-gray-100 rounded-lg flex items-center shadow-inner">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-400 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input type="text" id="searchInput" placeholder="Search by trigger..." class="flex-1 bg-transparent text-lg font-medium outline-none placeholder-gray-400">
+        </div>
+
+        <main id="mapContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></main>
+    </div>
+
+    <script>
+        const data = {
+            "Guilt & Shame Traps": {
+                color: "bg-red-50 text-red-800",
+                scenarios: [
+                    { "scenario": "Scenario 1", "trigger": "“You never pay enough attention to your child.”", "hiddenGoal": "Make you feel inadequate and overcompensate.", "quickResponse": "“I’m fully present in the time we have, and I’ll continue being consistent.”", "mistakeToAvoid": "Listing excuses or attacking back." },
+                    { "scenario": "Scenario 2", "trigger": "“The child cried all night because of you.”", "hiddenGoal": "Shift blame for every negative emotion onto you.", "quickResponse": "“I’m sorry they had a tough night. I’ll check in with them directly.”", "mistakeToAvoid": "Taking full responsibility for things outside your control." },
+                    { "scenario": "Scenario 3", "trigger": "“If you really cared, you’d change your schedule.”", "hiddenGoal": "Pressure you into sacrificing stability to prove love.", "quickResponse": "“I care deeply, and part of that is keeping stable plans for our child.”", "mistakeToAvoid": "Dropping boundaries just to show affection." },
+                    { "scenario": "Scenario 4", "trigger": "“You’re not providing the same lifestyle as I do.”", "hiddenGoal": "Create insecurity about finances.", "quickResponse": "“Our child’s wellbeing comes from consistency and love, not comparison.”", "mistakeToAvoid": "Competing with money or material things." },
+                    { "scenario": "Scenario 5", "trigger": "“Our child is always disappointed with you.”", "hiddenGoal": "Undermine your confidence and authority.", "quickResponse": "“I’ll talk with them directly to understand their feelings.”", "mistakeToAvoid": "Accepting second-hand interpretations without checking in with your child." },
+                    { "scenario": "Scenario 6", "trigger": "“You missed one school event—clearly you don’t care.”", "hiddenGoal": "Magnify a single moment to question your commitment.", "quickResponse": "“I couldn’t attend that time, but I consistently show up for them.”", "mistakeToAvoid": "Over-apologizing or promising impossible perfection." },
+                    { "scenario": "Scenario 7", "trigger": "“You don’t know what’s really going on in their life.”", "hiddenGoal": "Position themselves as the only “real” parent.", "quickResponse": "“I stay connected by talking directly with our child and being present when I’m with them.”", "mistakeToAvoid": "Chasing constant updates from the co-parent." },
+                    { "scenario": "Scenario 8", "trigger": "“The child said they don’t like staying at your place.”", "hiddenGoal": "Create doubt in your bond.", "quickResponse": "“Thanks for sharing. I’ll ask them directly so we can improve their comfort.”", "mistakeToAvoid": "Reacting defensively or interrogating your child." },
+                    { "scenario": "Scenario 9", "trigger": "“If you were a better parent, they’d behave better.”", "hiddenGoal": "Blame you for normal childhood struggles.", "quickResponse": "“Children learn through ups and downs. I stay patient and consistent.”", "mistakeToAvoid": "Taking the bait and shaming your child." },
+                    { "scenario": "Scenario 10", "trigger": "“You only care about yourself.”", "hiddenGoal": "Push you into guilt-driven actions.", "quickResponse": "“My focus is always on what’s best for our child.”", "mistakeToAvoid": "Over-explaining or defending your personal life." },
+                    { "scenario": "Scenario 11", "trigger": "“The child told me you yelled at them.”", "hiddenGoal": "Weaponize your parenting moments.", "quickResponse": "“I’ll speak with our child directly about that moment and support them calmly.”", "mistakeToAvoid": "Arguing with the co-parent about details." },
+                    { "scenario": "Scenario 12", "trigger": "“If you loved them, you wouldn’t enforce rules.”", "hiddenGoal": "Make discipline look like rejection.", "quickResponse": "“Love means guidance and consistency. Rules help children feel safe.”", "mistakeToAvoid": "Dropping boundaries out of guilt." },
+                    { "scenario": "Scenario 13", "trigger": "“You’re making life harder for everyone.”", "hiddenGoal": "Paint you as the problem.", "quickResponse": "“My goal is stability and peace for our child.”", "mistakeToAvoid": "Reacting angrily or defending your worth." },
+                    { "scenario": "Scenario 14", "trigger": "“Other dads would do more.”", "hiddenGoal": "Comparison to undermine your confidence.", "quickResponse": "“I focus on being present and steady for my child, not competing with others.”", "mistakeToAvoid": "Overcompensating to prove yourself." },
+                    { "scenario": "Scenario 15", "trigger": "“You’ve ruined their happiness.”", "hiddenGoal": "Make you feel like the source of all problems.", "quickResponse": "“Our child’s happiness is shaped by love and consistency. I provide both.”", "mistakeToAvoid": "Accepting sweeping blame statements." },
+                    { "scenario": "Scenario 16", "trigger": "“They cry every time they leave you.”", "hiddenGoal": "Twist natural emotions into guilt.", "quickResponse": "“Transitions can be tough. I’ll comfort them and keep the goodbye ritual steady.”", "mistakeToAvoid": "Questioning your bond because of tears." },
+                    { "scenario": "Scenario 17", "trigger": "“You’re too strict—they don’t enjoy being with you.”", "hiddenGoal": "Pressure you into loosening structure.", "quickResponse": "“Boundaries give them safety. I balance rules with love and fun.”", "mistakeToAvoid": "Becoming permissive to win favor." },
+                    { "scenario": "Scenario 18", "trigger": "“You didn’t buy them what they wanted.”", "hiddenGoal": "Tie your love to material things.", "quickResponse": "“I show love through presence and care, not purchases.”", "mistakeToAvoid": "Starting a gift competition." },
+                    { "scenario": "Scenario 19", "trigger": "“You don’t really know your child.”", "hiddenGoal": "Make you doubt your connection.", "quickResponse": "“I know them through our direct time and conversations.”", "mistakeToAvoid": "Pleading for validation." },
+                    { "scenario": "Scenario 20", "trigger": "“Everything is harder because of you.”", "hiddenGoal": "Put you in the role of constant scapegoat.", "quickResponse": "“I stay focused on solutions that make life easier for our child.”", "mistakeToAvoid": "Defending yourself point by point." }
+                ]
+            },
+            "Loyalty & Love Tests": {
+                color: "bg-blue-50 text-blue-800",
+                scenarios: [
+                    { "scenario": "Scenario 21", "trigger": "“Your mom/dad loves you more than your father does.”", "hiddenGoal": "Undermine your bond by comparing affection.", "quickResponse": "“You are loved fully by both of us. You never have to choose sides.”", "mistakeToAvoid": "Speaking badly about the other parent." },
+                    { "scenario": "Scenario 22", "trigger": "“If you really loved me, you wouldn’t go to Dad’s.”", "hiddenGoal": "Force the child to feel guilty for spending time with you.", "quickResponse": "“Love isn’t measured by time in one place. You can love both of us.”", "mistakeToAvoid": "Arguing with your child about loyalty." },
+                    { "scenario": "Scenario 23", "trigger": "“Your dad doesn’t want you as much as I do.”", "hiddenGoal": "Create doubt about your commitment.", "quickResponse": "“My love and commitment are constant. You’ll always have me.”", "mistakeToAvoid": "Getting defensive or attacking the co-parent." },
+                    { "scenario": "Scenario 24", "trigger": "“Don’t tell your dad about this—it’s our secret.”", "hiddenGoal": "Create secrecy and divide trust.", "quickResponse": "“You never need to keep secrets from me. You’re safe to tell me anything.”", "mistakeToAvoid": "Shaming the child for being caught in secrecy." },
+                    { "scenario": "Scenario 25", "trigger": "“Your father doesn’t want to pay for you.”", "hiddenGoal": "Link love with money.", "quickResponse": "“Love isn’t about money. I provide what you need and I’m always here.”", "mistakeToAvoid": "Justifying finances with the child." },
+                    { "scenario": "Scenario 26", "trigger": "“If you choose Dad, you’ll hurt me.”", "hiddenGoal": "Emotionally blackmail the child.", "quickResponse": "“You don’t have to choose. Both of us are here for you.”", "mistakeToAvoid": "Reinforcing the idea of “sides.”" },
+                    { "scenario": "Scenario 27", "trigger": "“Dad doesn’t care if you’re upset.”", "hiddenGoal": "Make the child feel unsupported with you.", "quickResponse": "“Your feelings matter deeply to me. You can always share them with me.”", "mistakeToAvoid": "Over-explaining or proving yourself through the child." },
+                    { "scenario": "Scenario 28", "trigger": "“If you loved me, you’d tell me everything about Dad.”", "hiddenGoal": "Use the child as a spy.", "quickResponse": "“You don’t need to report on anyone. Your job is just to be a kid.”", "mistakeToAvoid": "Asking the child to do the same back." },
+                    { "scenario": "Scenario 29", "trigger": "“Your dad only wants you on weekends.”", "hiddenGoal": "Diminish your importance.", "quickResponse": "“Every moment we have matters, and I’m here for you every time.”", "mistakeToAvoid": "Arguing about schedules with the child." },
+                    { "scenario": "Scenario 30", "trigger": "“If you don’t call me during Dad’s time, I’ll be sad.”", "hiddenGoal": "Create obligation through guilt.", "quickResponse": "“You don’t need to carry adult feelings. We’ll connect when it feels right.”", "mistakeToAvoid": "Making your own emotional demands." },
+                    { "scenario": "Scenario 31", "trigger": "“Your father makes you unhappy, doesn’t he?”", "hiddenGoal": "Plant doubt and gather validation.", "quickResponse": "“I enjoy our time together, and I want you to feel free to love us both.”", "mistakeToAvoid": "Forcing the child to deny their feelings." },
+                    { "scenario": "Scenario 32", "trigger": "“If you stay longer with Dad, I won’t talk to you.”", "hiddenGoal": "Threaten loss of connection.", "quickResponse": "“Your relationships are not conditions. Love is always here.”", "mistakeToAvoid": "Entering bargaining games." },
+                    { "scenario": "Scenario 33", "trigger": "“Your dad doesn’t care about your future.”", "hiddenGoal": "Make you look careless.", "quickResponse": "“I believe in you and I’m here to support your goals.”", "mistakeToAvoid": "Counter-attacking the co-parent’s role." },
+                    { "scenario": "Scenario 34", "trigger": "“I’m the only one who really understands you.”", "hiddenGoal": "Create exclusivity.", "quickResponse": "“You can be understood and loved by both parents.”", "mistakeToAvoid": "Competing for who “understands” more." },
+                    { "scenario": "Scenario 35", "trigger": "“Your dad’s rules mean he doesn’t love you.”", "hiddenGoal": "Equate discipline with rejection.", "quickResponse": "“Rules are a way I show care and keep you safe.”", "mistakeToAvoid": "Dropping all boundaries out of fear." },
+                    { "scenario": "Scenario 36", "trigger": "“If you tell Dad, he’ll be angry.”", "hiddenGoal": "Create fear of honesty with you.", "quickResponse": "“You can always tell me the truth. I’ll listen calmly.”", "mistakeToAvoid": "Exploding with anger when they do share." },
+                    { "scenario": "Scenario 37", "trigger": "“Your dad left us, he doesn’t deserve you.”", "hiddenGoal": "Create resentment toward you.", "quickResponse": "“Our family changed, but my love for you never will.”", "mistakeToAvoid": "Justifying adult issues to the child." },
+                    { "scenario": "Scenario 38", "trigger": "“Dad doesn’t know the real you like I do.”", "hiddenGoal": "Undermine your bond.", "quickResponse": "“I know you through our time together, and I love who you are.”", "mistakeToAvoid": "Demanding your child prove loyalty." },
+                    { "scenario": "Scenario 39", "trigger": "“If you really love me, you’ll say you don’t want to go to Dad’s.”", "hiddenGoal": "Force verbal loyalty.", "quickResponse": "“Love isn’t a test. You’re free to enjoy time with both of us.”", "mistakeToAvoid": "Asking the child to “prove” love to you." },
+                    { "scenario": "Scenario 40", "trigger": "“Dad only wants you because the court said so.”", "hiddenGoal": "Undermine your voluntary commitment.", "quickResponse": "“I want to be with you because you are my child, not because of any paper.”", "mistakeToAvoid": "Explaining legal matters to the child." }
+                ]
+            },
+            "Control & Power Plays": {
+                color: "bg-yellow-50 text-yellow-800",
+                scenarios: [
+                    { "scenario": "Scenario 41", "trigger": "“I’ll bring them late, deal with it.”", "hiddenGoal": "Disrupt your schedule and authority.", "quickResponse": "“Our child needs predictable times. Please stick to the agreed schedule.”", "mistakeToAvoid": "Exploding with anger in front of your child." },
+                    { "scenario": "Scenario 42", "trigger": "Last-minute cancellation without reason.", "hiddenGoal": "Reduce your parenting time.", "quickResponse": "“I’ll note today’s cancellation. Please propose a makeup time for [Child Name].”", "mistakeToAvoid": "Accepting lost time silently." },
+                    { "scenario": "Scenario 43", "trigger": "“They don’t have to follow your bedtime at my house.”", "hiddenGoal": "Create conflicting rules.", "quickResponse": "“In my home, bedtime is [Time]. I’ll keep it consistent for stability.”", "mistakeToAvoid": "Criticizing the other household to your child." },
+                    { "scenario": "Scenario 44", "trigger": "Refusing to share school schedules.", "hiddenGoal": "Keep you uninformed and dependent.", "quickResponse": "“Please send all school events. I’ll also contact the school directly to stay informed.”", "mistakeToAvoid": "Complaining to your child for updates." },
+                    { "scenario": "Scenario 45", "trigger": "“I already made plans for their weekend with you.”", "hiddenGoal": "Overrule your parenting time.", "quickResponse": "“I’ll keep to our scheduled weekend. Let’s plan activities for your time instead.”", "mistakeToAvoid": "Canceling your time to avoid conflict." },
+                    { "scenario": "Scenario 46", "trigger": "Showing up unannounced at your house.", "hiddenGoal": "Break boundaries and assert control.", "quickResponse": "“Please respect privacy. Visits happen only during agreed exchange times.”", "mistakeToAvoid": "Engaging in a loud confrontation." },
+                    { "scenario": "Scenario 47", "trigger": "Keeping belongings (clothes, toys) and refusing to return them.", "hiddenGoal": "Make your home feel incomplete.", "quickResponse": "“Please send [Child Name]’s items so both homes stay comfortable.”", "mistakeToAvoid": "Buying replacements out of frustration." },
+                    { "scenario": "Scenario 48", "trigger": "Ignoring medical updates.", "hiddenGoal": "Control important health info.", "quickResponse": "“Please share medical updates in writing. I’ll do the same so [Child Name] is fully supported.”", "mistakeToAvoid": "Depending only on second-hand info." },
+                    { "scenario": "Scenario 49", "trigger": "“They don’t need to do homework during my time.”", "hiddenGoal": "Make you the strict parent.", "quickResponse": "“Homework is part of both homes. I’ll stay consistent so [Child Name] succeeds.”", "mistakeToAvoid": "Arguing with the child about which parent is right." },
+                    { "scenario": "Scenario 50", "trigger": "Blocking your calls during visits.", "hiddenGoal": "Cut communication.", "quickResponse": "“Let’s keep daily check-in calls available for stability.”", "mistakeToAvoid": "Over-calling in panic." },
+                    { "scenario": "Scenario 51", "trigger": "Refusing exchanges unless conditions are met.", "hiddenGoal": "Use handovers for control.", "quickResponse": "“Exchanges happen as scheduled. Any concerns can be handled separately.”", "mistakeToAvoid": "Negotiating access rights at the door." },
+                    { "scenario": "Scenario 52", "trigger": "Constantly changing pick-up locations.", "hiddenGoal": "Keep you unsettled.", "quickResponse": "“Let’s use the agreed location for consistency. Please confirm it remains unchanged.”", "mistakeToAvoid": "Driving everywhere to chase compliance." },
+                    { "scenario": "Scenario 53", "trigger": "Withholding report cards or schoolwork.", "hiddenGoal": "Block your involvement.", "quickResponse": "“Please share school records. I’ll also request a copy from the school.”", "mistakeToAvoid": "Asking the child to prove grades." },
+                    { "scenario": "Scenario 54", "trigger": "“I’ll decide which activities they join—on your time too.”", "hiddenGoal": "Override your authority.", "quickResponse": "“I’ll review activities during my time. Let’s coordinate so [Child Name] isn’t overbooked.”", "mistakeToAvoid": "Giving up your decision-making role." },
+                    { "scenario": "Scenario 55", "trigger": "Refusing to give medications.", "hiddenGoal": "Undermine medical care.", "quickResponse": "“Medication must stay consistent. I’ll document doses and times for clarity.”", "mistakeToAvoid": "Arguing emotionally with your child present." },
+                    { "scenario": "Scenario 56", "trigger": "Not showing up for exchanges.", "hiddenGoal": "Waste your time, frustrate you.", "quickResponse": "“I was at [Location] from [Time] to [Time]. Please confirm makeup time.”", "mistakeToAvoid": "Venting anger in front of the child." },
+                    { "scenario": "Scenario 57", "trigger": "“They don’t have to respect your rules.”", "hiddenGoal": "Undermine authority.", "quickResponse": "“In my home, rules are clear. [Child Name] can count on consistency here.”", "mistakeToAvoid": "Shaming the other parent’s household." },
+                    { "scenario": "Scenario 58", "trigger": "Overloading the child with activities during your time.", "hiddenGoal": "Reduce your quality time.", "quickResponse": "“I’ll keep to our planned parenting time. Let’s schedule activities during your days.”", "mistakeToAvoid": "Canceling your time to accommodate everything." },
+                    { "scenario": "Scenario 59", "trigger": "“I’ll keep their passport/birth certificate—you don’t need it.”", "hiddenGoal": "Control official documents.", "quickResponse": "“We both need equal access to important documents. Please share copies.”", "mistakeToAvoid": "Begging for access instead of documenting." },
+                    { "scenario": "Scenario 60", "trigger": "Using family members to pressure you at exchanges.", "hiddenGoal": "Intimidate you and escalate.", "quickResponse": "“I’ll keep exchanges neutral and focused only on [Child Name].”", "mistakeToAvoid": "Engaging with third-party drama." }
+                ]
+            },
+            "Fear & Threats": {
+                color: "bg-purple-50 text-purple-800",
+                scenarios: [
+                    { "scenario": "Scenario 61", "trigger": "“If you take me to court, you’ll lose the kids.”", "hiddenGoal": "Intimidate you into compliance.", "quickResponse": "“Legal matters are handled in court, not through threats. I’ll continue focusing on [Child Name].”", "mistakeToAvoid": "Arguing legal points emotionally." },
+                    { "scenario": "Scenario 62", "trigger": "“I’ll call child services on you.”", "hiddenGoal": "Use fear of investigation to control you.", "quickResponse": "“I follow our agreements and act in [Child Name]’s best interests.”", "mistakeToAvoid": "Overexplaining or panicking." },
+                    { "scenario": "Scenario 63", "trigger": "“If you don’t do this, you’ll never see them again.”", "hiddenGoal": "Threaten your parenting time.", "quickResponse": "“Parenting time is not conditional. I’ll keep to our agreement.”", "mistakeToAvoid": "Giving in to the ultimatum." },
+                    { "scenario": "Scenario 64", "trigger": "“The child will hate you if you enforce this.”", "hiddenGoal": "Make you abandon boundaries through fear of rejection.", "quickResponse": "“Boundaries keep children safe and loved. Our bond is stronger than rules.”", "mistakeToAvoid": "Dropping all discipline." },
+                    { "scenario": "Scenario 65", "trigger": "“I’ll embarrass you in front of everyone.”", "hiddenGoal": "Public humiliation to gain control.", "quickResponse": "“Public conflict hurts [Child Name]. I won’t engage that way.”", "mistakeToAvoid": "Fighting back in public." },
+                    { "scenario": "Scenario 66", "trigger": "“If you talk to your lawyer, I’ll make things worse.”", "hiddenGoal": "Block you from seeking support.", "quickResponse": "“I’ll continue working through proper channels for [Child Name].”", "mistakeToAvoid": "Stopping legal communication out of fear." },
+                    { "scenario": "Scenario 67", "trigger": "“If you don’t let me decide, I’ll tell the court you’re unstable.”", "hiddenGoal": "Discredit your parenting ability.", "quickResponse": "“Our child’s stability is my priority. I’ll document our agreements.”", "mistakeToAvoid": "Pleading or begging for approval." },
+                    { "scenario": "Scenario 68", "trigger": "“I’ll cut off contact with your family.”", "hiddenGoal": "Isolate the child from your support system.", "quickResponse": "“Family bonds are important. I’ll continue encouraging healthy connections.”", "mistakeToAvoid": "Involving your child in adult disputes." },
+                    { "scenario": "Scenario 69", "trigger": "“If you discipline them, I’ll tell everyone you’re abusive.”", "hiddenGoal": "Weaponize discipline.", "quickResponse": "“I use safe and consistent parenting. Discipline is guidance, not harm.”", "mistakeToAvoid": "Stopping discipline out of fear." },
+                    { "scenario": "Scenario 70", "trigger": "“The child will grow up hating you.”", "hiddenGoal": "Create fear of long-term rejection.", "quickResponse": "“Love and consistency build trust over time. That’s my focus.”", "mistakeToAvoid": "Pleading for your child’s love." },
+                    { "scenario": "Scenario 71", "trigger": "“If you keep this up, I’ll move away with them.”", "hiddenGoal": "Threaten relocation.", "quickResponse": "“Relocation decisions follow legal process. I’ll stay focused on stability.”", "mistakeToAvoid": "Negotiating under threat." },
+                    { "scenario": "Scenario 72", "trigger": "“I’ll make sure the child knows the truth about you.”", "hiddenGoal": "Fear of reputation loss.", "quickResponse": "“I stay consistent in showing love directly. Actions speak louder than accusations.”", "mistakeToAvoid": "Overexplaining your innocence to your child." },
+                    { "scenario": "Scenario 73", "trigger": "“You’ll regret this decision.”", "hiddenGoal": "Intimidate you into backing down.", "quickResponse": "“My choices are based on [Child Name]’s wellbeing.”", "mistakeToAvoid": "Changing course out of fear." },
+                    { "scenario": "Scenario 74", "trigger": "“If you involve the school, I’ll tell them lies about you.”", "hiddenGoal": "Silence your communication with institutions.", "quickResponse": "“I’ll communicate directly with the school to stay informed.”", "mistakeToAvoid": "Avoiding the school to dodge conflict." },
+                    { "scenario": "Scenario 75", "trigger": "“The child is scared of you.”", "hiddenGoal": "Paint you as unsafe.", "quickResponse": "“I’ll talk with [Child Name] directly to understand their feelings.”", "mistakeToAvoid": "Emotional denial in front of your child." },
+                    { "scenario": "Scenario 76", "trigger": "“I’ll expose your personal life to everyone.”", "hiddenGoal": "Shame you into compliance.", "quickResponse": "“My personal life is separate. Parenting is about [Child Name]’s needs.”", "mistakeToAvoid": "Justifying or oversharing personal details." },
+                    { "scenario": "Scenario 77", "trigger": "“If you don’t follow me, I’ll ruin you financially.”", "hiddenGoal": "Use money as a weapon.", "quickResponse": "“Finances are managed through agreements, not threats.”", "mistakeToAvoid": "Giving into financial blackmail." },
+                    { "scenario": "Scenario 78", "trigger": "“The court will believe me over you.”", "hiddenGoal": "Undermine your confidence.", "quickResponse": "“I’ll stay factual and let records speak for themselves.”", "mistakeToAvoid": "Fighting through emotional arguments." },
+                    { "scenario": "Scenario 79", "trigger": "“If you enforce bedtime, I’ll make you look cruel.”", "hiddenGoal": "Use normal parenting against you.", "quickResponse": "“Routine is care, not cruelty. Bedtime stays consistent in my home.”", "mistakeToAvoid": "Abandoning structure to avoid criticism." },
+                    { "scenario": "Scenario 80", "trigger": "“You’ll lose everything if you don’t listen.”", "hiddenGoal": "Create fear of total loss.", "quickResponse": "“I stay steady by focusing on what’s best for our child, not on threats.”", "mistakeToAvoid": "Letting fear drive your choices." }
+                ]
+            },
+            "Confusion & Undermining": {
+                color: "bg-indigo-50 text-indigo-800",
+                scenarios: [
+                    { "scenario": "Scenario 81", "trigger": "“That’s not what the court order says.”", "hiddenGoal": "Create doubt about agreements.", "quickResponse": "“Let’s check the written order together. I’ll keep a copy for clarity.”", "mistakeToAvoid": "Arguing without documents." },
+                    { "scenario": "Scenario 82", "trigger": "“The child told me you said X.”", "hiddenGoal": "Twist your words through hearsay.", "quickResponse": "“I’ll clarify directly with [Child Name].”", "mistakeToAvoid": "Defending yourself through the co-parent." },
+                    { "scenario": "Scenario 83", "trigger": "Giving opposite instructions to the child.", "hiddenGoal": "Create conflict between parents.", "quickResponse": "“In my home, the rules are consistent. I’ll keep them clear for [Child Name].”", "mistakeToAvoid": "Debating rules in front of your child." },
+                    { "scenario": "Scenario 84", "trigger": "“You never told me that.” (when you did)", "hiddenGoal": "Deny communication to destabilize.", "quickResponse": "“I sent the info on [date]. I’ll resend for clarity.”", "mistakeToAvoid": "Arguing memory vs. memory." },
+                    { "scenario": "Scenario 85", "trigger": "Gaslighting: “You’re imagining things.”", "hiddenGoal": "Make you doubt your own perception.", "quickResponse": "“I stay with documented facts and agreements.”", "mistakeToAvoid": "Trying to convince them emotionally." },
+                    { "scenario": "Scenario 86", "trigger": "“The child doesn’t want to tell you the truth.”", "hiddenGoal": "Insert secrecy and mistrust.", "quickResponse": "“Our child can always share openly with me. I’ll ask them directly.”", "mistakeToAvoid": "Pressuring the child with interrogation." },
+                    { "scenario": "Scenario 87", "trigger": "Changing the story repeatedly.", "hiddenGoal": "Confuse details so you lose track.", "quickResponse": "“Let’s put this in writing so we both have clarity.”", "mistakeToAvoid": "Chasing shifting stories verbally." },
+                    { "scenario": "Scenario 88", "trigger": "“The teacher said you never show up.”", "hiddenGoal": "Embarrass and discredit you.", "quickResponse": "“I’ll confirm directly with the teacher and stay involved.”", "mistakeToAvoid": "Defending without verifying." },
+                    { "scenario": "Scenario 89", "trigger": "Pretending agreements never happened.", "hiddenGoal": "Reset rules constantly.", "quickResponse": "“Per our earlier agreement on [date], this stands.”", "mistakeToAvoid": "Starting every plan from scratch." },
+                    { "scenario": "Scenario 90", "trigger": "“Everyone thinks you’re the problem.”", "hiddenGoal": "Use social pressure to isolate you.", "quickResponse": "“I focus on [Child Name]’s wellbeing, not opinions.”", "mistakeToAvoid": "Arguing with “invisible” people." },
+                    { "scenario": "Scenario 91", "trigger": "Overloading you with irrelevant information.", "hiddenGoal": "Distract from the real issue.", "quickResponse": "“Let’s stay focused on [specific issue].”", "mistakeToAvoid": "Getting lost in side arguments." },
+                    { "scenario": "Scenario 92", "trigger": "“The child doesn’t feel safe with you.”", "hiddenGoal": "Plant fear and suspicion.", "quickResponse": "“I’ll talk with [Child Name] directly and support them calmly.”", "mistakeToAvoid": "Emotional denial in front of your child." },
+                    { "scenario": "Scenario 93", "trigger": "Contradicting you in front of your child.", "hiddenGoal": "Undermine authority instantly.", "quickResponse": "“I’ll explain my decision privately with you. For now, this rule stays.”", "mistakeToAvoid": "Fighting authority battles in front of the child." },
+                    { "scenario": "Scenario 94", "trigger": "“That never happened.” (about a clear event)", "hiddenGoal": "Rewrite reality.", "quickResponse": "“I’ll keep notes so we both stay clear on events.”", "mistakeToAvoid": "Trying to argue memory without proof." },
+                    { "scenario": "Scenario 95", "trigger": "“Your child told me they don’t enjoy your home.”", "hiddenGoal": "Undermine your environment.", "quickResponse": "“I’ll ask [Child Name] directly how I can improve their comfort.”", "mistakeToAvoid": "Defending your home setup emotionally." },
+                    { "scenario": "Scenario 96", "trigger": "Blaming you for weather, traffic, or external issues.", "hiddenGoal": "Make you carry all responsibility.", "quickResponse": "“I can’t control that, but I can control being steady for [Child Name].”", "mistakeToAvoid": "Over-apologizing for what’s not yours." },
+                    { "scenario": "Scenario 97", "trigger": "Giving conflicting medical instructions.", "hiddenGoal": "Confuse health routines.", "quickResponse": "“I’ll follow the doctor’s guidance consistently.”", "mistakeToAvoid": "Mixing rules without professional input." },
+                    { "scenario": "Scenario 98", "trigger": "“They don’t want to visit you anymore.”", "hiddenGoal": "Plant fear of rejection.", "quickResponse": "“I’ll check in with [Child Name] directly about their feelings.”", "mistakeToAvoid": "Pressuring the child for answers." },
+                    { "scenario": "Scenario 99", "trigger": "“You’re exaggerating.”", "hiddenGoal": "Minimize your concerns.", "quickResponse": "“This is important for [Child Name]. I’ll stay with facts.”", "mistakeToAvoid": "Backing down when it matters." },
+                    { "scenario": "Scenario 100", "trigger": "“It’s not a big deal, stop overreacting.”", "hiddenGoal": "Dismiss your role and decisions.", "quickResponse": "“I’ll stay consistent because [Child Name] needs clarity.”", "mistakeToAvoid": "Dropping boundaries to avoid being labeled." }
+                ]
+            }
+        };
+
+        const mapContainer = document.getElementById('mapContainer');
+        const searchInput = document.getElementById('searchInput');
+
+        function renderMap(filteredData = data) {
+            mapContainer.innerHTML = '';
+            for (const category in filteredData) {
+                const categoryData = filteredData[category];
+                const card = document.createElement('div');
+                card.classList.add('card', 'flex', 'flex-col', 'h-full');
+
+                const header = document.createElement('div');
+                header.classList.add('node-trigger', 'p-4', 'text-center', 'font-bold', 'text-xl', 'mb-4', ...categoryData.color.split(' '));
+                header.textContent = category;
+                header.setAttribute('data-target-category', category);
+
+                const scenarioList = document.createElement('div');
+                scenarioList.classList.add('scenarios-list', 'flex-1');
+                scenarioList.innerHTML = `
+                    <p class="text-sm font-semibold text-gray-500 mb-2">Scenarios:</p>
+                    <div class="space-y-4">
+                        ${categoryData.scenarios.map(s => `
+                            <div class="card p-4 transition-transform duration-200 hover:scale-[1.02]">
+                                <h4 class="font-bold text-lg mb-2">Trigger: ${s.trigger}</h4>
+                                <p class="text-sm text-gray-500 italic">Hidden Goal: ${s.hiddenGoal}</p>
+                                <p class="text-sm text-green-600 font-semibold mt-2">Quick Response: ${s.quickResponse}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                
+                header.addEventListener('click', () => {
+                    scenarioList.classList.toggle('open');
+                });
+
+                card.appendChild(header);
+                card.appendChild(scenarioList);
+                mapContainer.appendChild(card);
+            }
+        }
+
+        searchInput.addEventListener('keyup', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filteredData = {};
+
+            if (searchTerm === '') {
+                renderMap();
+                return;
+            }
+
+            for (const category in data) {
+                const categoryData = data[category];
+                const filteredScenarios = categoryData.scenarios.filter(s => 
+                    s.trigger.toLowerCase().includes(searchTerm)
+                );
+                
+                if (filteredScenarios.length > 0) {
+                    filteredData[category] = {
+                        color: categoryData.color,
+                        scenarios: filteredScenarios
+                    };
+                }
+            }
+            renderMap(filteredData);
+            document.querySelectorAll('.scenarios-list').forEach(list => list.classList.add('open'));
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderMap();
+        });
+    </script>
+</body>
+</html>
